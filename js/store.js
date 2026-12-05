@@ -47,6 +47,15 @@
       m.id = m.id || RS.md.uid();
       m.items = m.items || [];
       if (m.visible === undefined) m.visible = true;
+      // 容错：要点允许写成 ["前缀","正文"] 数组或纯字符串，统一成 {lead,text}
+      m.items.forEach(function (it) {
+        if (!it || !it.points) return;
+        it.points = it.points.map(function (p) {
+          if (Array.isArray(p)) return { lead: p[0] || '', text: p[1] || '' };
+          if (typeof p === 'string') return { lead: '', text: p };
+          return { lead: (p && p.lead) || '', text: (p && p.text) || '' };
+        });
+      });
     });
     var st = d.style || {};
     d.style = {

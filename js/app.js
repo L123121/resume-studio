@@ -6,9 +6,25 @@
 
   /* ---------- 预览 ---------- */
   function repaginate() {
-    var n = RS.paginate(flow, pages);
-    document.getElementById('pv-info').textContent = n + ' 页 · A4 210 × 297 mm';
+    var res = RS.paginate(flow, pages);
+    RS.lastIssues = res.issues || [];
+    document.getElementById('pv-info').textContent = res.pages + ' 页 · A4 210 × 297 mm';
+    showWarn(RS.lastIssues);
     fit();
+  }
+
+  function showWarn(issues) {
+    var el = document.getElementById('pv-warn');
+    if (!el) return;
+    if (!issues || !issues.length) { el.textContent = ''; el.removeAttribute('title'); return; }
+    el.textContent = '⚠ ' + issues.length + ' 个条目超过一页，导出会被裁切';
+    el.title = issues.join('\n');
+  }
+
+  function guardOverflow() {
+    if (!RS.lastIssues || !RS.lastIssues.length) return true;
+    return window.confirm('有 ' + RS.lastIssues.length + ' 个条目超过一页高度，导出会被裁切：\n\n· ' +
+      RS.lastIssues.join('\n· ') + '\n\n仍然继续？');
   }
 
   function refresh() {
@@ -68,10 +84,17 @@
   }
 
   /* ---------- Markdown 标签页 ---------- */
+  /* Markdown 回写时按「标题」对齐旧模块。
+   * 绝不按数组下标兜底：删掉/插入一个模块会让后面的模块整体错位，
+   * 隐藏状态和图标就会串到别的模块上。匹配不到就当新模块处理。 */
   function mergeInto(old, parsed) {
-    var om = old.modules || [];
-    parsed.modules.forEach(function (m, i) {
-      var o = om[i];
+    var oldMods = old.modules || [];
+    var used = {};
+    parsed.modules.forEach(function (m) {
+      var o = null, k;
+      for (k = 0; k < oldMods.length; k++) {
+        if (!used[k] && oldMods[k].title === m.title) { o = oldMods[k]; used[k] = true; break; }
+      }
       if (o) {
         m.id = o.id;
         m.visible = o.visible;
@@ -147,6 +170,7 @@
   }
 
   function exportHTML() {
+    if (!guardOverflow()) return;
     var st = S.data.style || {};
     var wrap = '--fs:' + (st.fontSize || 12.4) + 'px;--lh:' + (st.lineHeight || 1.62) + ';--pm:' + (st.margin || 12) + 'mm';
     var css = RS.RESUME_CSS + '\nbody{margin:0;background:#EDF1F6;padding:18px 0}' +
@@ -229,6 +253,7 @@
         break;
       case 'print':
         refresh();
+        if (!guardOverflow()) break;
         toast('在打印对话框里选「另存为 PDF」');
         setTimeout(function () { window.print(); }, 60);
         break;

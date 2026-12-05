@@ -13,6 +13,8 @@
     '.sheet .flow{height:auto;overflow:visible}',
     '.sheet .pg{position:absolute;left:0;right:0;bottom:5mm;text-align:center;font-size:9.5px;color:#A6B1C2;letter-spacing:.4px}',
     '.no-pg .pg{display:none}',
+    '.cont-mark{font-size:calc(var(--fs) - 1.6px);color:#9CA3AF;font-weight:400;margin-left:6px}',
+    '@media screen{.over-full{outline:1px dashed #C2410C;outline-offset:2px}}',
 
     /* 抬头 */
     '.rh{display:flex;align-items:center;justify-content:space-between;gap:8mm;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:2px}',

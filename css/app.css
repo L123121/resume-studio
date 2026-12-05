@@ -92,6 +92,7 @@ button.mini:hover{border-color:#B9C4D6;color:#1F2937}
 .preview{display:flex;flex-direction:column;min-width:0;min-height:0}
 .pv-bar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 14px;font-size:11.5px;color:#5B6B84;background:#fff;border-bottom:1px solid var(--ui-line)}
 .pv-tip{color:#9AA6B8}
+.pv-warn{color:#B45309;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pv-scroll{flex:1;min-height:0;overflow:auto;padding:18px 20px 40px}
 #pv-scale{transform-origin:top center;width:210mm;margin:0 auto}
 /* 离屏测量容器：必须压过 theme.js 里 .sheet 的 position:relative（故用双类选择器） */

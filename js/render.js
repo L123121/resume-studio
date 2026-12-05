@@ -22,9 +22,13 @@
   function pointsBlock(points) {
     var ul = make('ul', 'pts');
     (points || []).forEach(function (p) {
+      var lead = '', text = '';
+      if (Array.isArray(p)) { lead = p[0] || ''; text = p[1] || ''; }
+      else if (typeof p === 'string') { text = p; }
+      else if (p) { lead = p.lead || ''; text = p.text || ''; }
       var li = make('li');
-      if (p && p.lead) li.innerHTML = '<b>' + esc(p.lead) + '</b>　' + esc(p.text);
-      else li.innerHTML = esc(typeof p === 'string' ? p : (p && p.text) || '');
+      if (lead) li.innerHTML = '<b>' + esc(lead) + '</b>　' + esc(text);
+      else li.innerHTML = esc(text);
       ul.appendChild(li);
     });
     return ul;
