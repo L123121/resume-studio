@@ -143,3 +143,6 @@ button.mini:hover{border-color:#B9C4D6;color:#1F2937}
   .pv-scroll{overflow:visible;padding:0}
   #pv-scale{transform:none!important;zoom:1!important;margin:0!important;width:auto}
 }
+
+/* 语言切换按钮 */
+#lang-btn{min-width:38px;font-variant-numeric:tabular-nums}

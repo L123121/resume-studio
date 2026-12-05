@@ -28,6 +28,7 @@
     <button type="button" data-act="json">导出 JSON</button>
     <button type="button" data-act="import">导入 JSON</button>
     <button type="button" data-act="backup">备份全部</button>
+    <button type="button" id="lang-btn" data-act="lang" data-no-i18n title="切换界面语言">EN</button>
   </div>
 
   <div class="mswitch" id="mswitch">
@@ -47,7 +48,7 @@
     <div class="tab" id="tab-form"></div>
 
     <div class="tab" id="tab-md" hidden>
-      <p class="tip">
+      <p class="tip" data-i18n-block="mdTip">
         <b>语法</b>
         <code># 姓名 | 求职意向</code> 抬头 ·
         <code>&gt; 电话 | 邮箱 | GitHub</code> 联系方式 ·
@@ -87,6 +88,7 @@
 <script src="js/icons.js"></script>
 <script src="js/theme.js"></script>
 <script src="js/util.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/md.js"></script>
 <script src="js/sample.js"></script>
 <script src="js/store.js"></script>

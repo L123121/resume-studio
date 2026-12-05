@@ -18,6 +18,12 @@ jobs:
         with:
           node-version: 20
 
+      - name: 安装依赖（只有 lint 需要）
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
       - name: 语法检查（所有脚本）
         run: |
           fail=0

@@ -1,7 +1,6 @@
 /* 零依赖冒烟测试：在 Node 里用最小 DOM 垫片加载 JS，验证核心逻辑
  * 运行：node test/smoke.js
  */
-const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
@@ -14,6 +13,7 @@ global.localStorage = {
   removeItem: (k) => store.delete(k)
 };
 global.document = {
+  documentElement: { setAttribute() {} },
   head: { appendChild() {} },
   body: { setAttribute() {}, appendChild() {} },
   createElement() {
@@ -29,7 +29,7 @@ global.document = {
   addEventListener() {}
 };
 
-['js/theme.js', 'js/util.js', 'js/md.js', 'js/store.js', 'js/history.js'].forEach((f) => {
+['js/theme.js', 'js/util.js', 'js/i18n.js', 'js/md.js', 'js/store.js', 'js/history.js'].forEach((f) => {
   require(path.join(root, f));
 });
 
@@ -101,6 +101,13 @@ const undone = RS.history.undo();
 check('撤销回到旧值', undone && undone.basics.name === '旧格式', undone && undone.basics.name);
 const redone = RS.history.redo();
 check('重做回到新值', redone && redone.basics.name === '改过', redone && redone.basics.name);
+
+/* 5) 多语言 */
+RS.i18n.set('en');
+check('英文词典命中', RS.i18n.t('姓名') === 'Name', RS.i18n.t('姓名'));
+check('带变量模板', RS.i18n.t('{n} 页 · A4 210 × 297 mm', { n: 3 }) === '3 page(s) · A4 210 × 297 mm', RS.i18n.t('{n} 页 · A4 210 × 297 mm', { n: 3 }));
+RS.i18n.set('zh');
+check('切回中文', RS.i18n.t('姓名') === '姓名');
 
 console.log(failed ? '\n' + failed + ' 项失败' : '\n全部通过');
 process.exit(failed ? 1 : 0);

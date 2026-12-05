@@ -8,7 +8,7 @@
   function repaginate() {
     var res = RS.paginate(flow, pages);
     RS.lastIssues = res.issues || [];
-    document.getElementById('pv-info').textContent = res.pages + ' 页 · A4 210 × 297 mm';
+    document.getElementById('pv-info').textContent = RS.i18n.t('{n} 页 · A4 210 × 297 mm', { n: res.pages });
     showWarn(RS.lastIssues);
     fit();
   }
@@ -17,14 +17,14 @@
     var el = document.getElementById('pv-warn');
     if (!el) return;
     if (!issues || !issues.length) { el.textContent = ''; el.removeAttribute('title'); return; }
-    el.textContent = '⚠ ' + issues.length + ' 个条目超过一页，导出会被裁切';
+    el.textContent = RS.i18n.t('⚠ {n} 个条目超过一页，导出会被裁切', { n: issues.length });
     el.title = issues.join('\n');
   }
 
   function guardOverflow() {
     if (!RS.lastIssues || !RS.lastIssues.length) return true;
-    return window.confirm('有 ' + RS.lastIssues.length + ' 个条目超过一页高度，导出会被裁切：\n\n· ' +
-      RS.lastIssues.join('\n· ') + '\n\n仍然继续？');
+    return window.confirm(RS.i18n.t('有 {n} 个条目超过一页高度，导出会被裁切：', { n: RS.lastIssues.length }) +
+      '\n\n· ' + RS.lastIssues.join('\n· ') + '\n\n' + RS.i18n.t('仍然继续？'));
   }
 
   function refresh() {
@@ -44,15 +44,31 @@
     repaginate();
   }
 
+  // 老 Firefox 不支持 zoom，用 transform 回退（并手动修正居中）
+  var CAN_ZOOM = !!(window.CSS && window.CSS.supports && window.CSS.supports('zoom', '1'));
+
   function fit() {
     var sc = document.getElementById('pv-scroll');
     var el = document.getElementById('pv-scale');
     var avail = sc.clientWidth - 44;
     var s = Math.min(1, avail / 794); // 210mm ≈ 794px
-    // 用 zoom 而不是 transform：transform 不参与布局，纸张仍按 210mm 溢出容器会被裁掉右侧
-    el.style.zoom = s < 1 ? String(s) : '';
-    el.style.transform = '';
-    el.style.marginBottom = '';
+    if (s < 1 && CAN_ZOOM) {
+      el.style.zoom = String(s);
+      el.style.transform = '';
+      el.style.marginLeft = '';
+      el.style.marginBottom = '';
+    } else if (s < 1) {
+      el.style.zoom = '';
+      el.style.transformOrigin = 'top left';
+      el.style.transform = 'scale(' + s + ')';
+      el.style.marginLeft = Math.round((avail + 44 - 794) / 2) + 'px';
+      el.style.marginBottom = -(1 - s) * el.scrollHeight + 'px';
+    } else {
+      el.style.zoom = '';
+      el.style.transform = '';
+      el.style.marginLeft = '';
+      el.style.marginBottom = '';
+    }
   }
 
   var refreshSoon = U.debounce(refresh, 120);
@@ -63,7 +79,7 @@
     var all = RS.store.list();
     sel.innerHTML = all.map(function (r) {
       return '<option value="' + U.esc(r.id) + '"' + (S.data && r.id === S.data.id ? ' selected' : '') + '>' +
-        U.esc(r.title || '未命名简历') + '</option>';
+        U.esc(r.title || RS.i18n.t('未命名简历')) + '</option>';
     }).join('');
   }
 
@@ -99,7 +115,7 @@
 
   /* 撤销/重做/恢复快照都走这里：只替换数据，不再入栈 */
   function applyHistory(d, emptyTip) {
-    if (!d) { toast(emptyTip || '没有可撤销的操作'); return; }
+    if (!d) { toast(emptyTip || RS.i18n.t('没有更多可撤销的操作')); return; }
     S.data = d;
     RS.store.touch(S.data);
     RS.store.save();
@@ -110,8 +126,8 @@
     refresh();
   }
 
-  function undo() { applyHistory(RS.history.undo(), '没有更多可撤销的操作'); }
-  function redo() { applyHistory(RS.history.redo(), '没有可重做的操作'); }
+  function undo() { applyHistory(RS.history.undo(), RS.i18n.t('没有更多可撤销的操作')); }
+  function redo() { applyHistory(RS.history.redo(), RS.i18n.t('没有可重做的操作')); }
 
   /* ---------- Markdown 标签页 ---------- */
   /* Markdown 回写时按「标题」对齐旧模块。
@@ -191,8 +207,8 @@
       RS.editor.render();
       refresh();
       saveNow();
-      toast('图片已插入');
-    }).catch(function () { alert('读取图片失败'); });
+      toast(RS.i18n.t('图片已插入'));
+    }).catch(function () { alert(RS.i18n.t('读取图片失败')); });
   }
 
   /* ---------- 导出 ---------- */
@@ -213,22 +229,22 @@
       '<body data-theme="' + U.esc(st.theme || 'blue') + '">\n' +
       '<div style="' + wrap + '">\n' + pages.innerHTML + '\n</div>\n</body>\n</html>';
     U.download(fileBase() + '.html', html, 'text/html;charset=utf-8');
-    toast('已导出单文件 HTML（可直接双击打开或打印）');
+    toast(RS.i18n.t('已导出单文件 HTML（可直接双击打开或打印）'));
   }
 
   function exportMD() {
     U.download(fileBase() + '.md', RS.md.stringify(S.data), 'text/markdown;charset=utf-8');
-    toast('已导出 Markdown');
+    toast(RS.i18n.t('已导出 Markdown'));
   }
 
   function exportJSON() {
     U.download(fileBase() + '.json', JSON.stringify(S.data, null, 2), 'application/json');
-    toast('已导出 JSON');
+    toast(RS.i18n.t('已导出 JSON'));
   }
 
   function backupAll() {
     U.download('resume-studio-backup.json', RS.store.exportAll(), 'application/json');
-    toast('已备份全部简历');
+    toast(RS.i18n.t('已备份全部简历'));
   }
 
   function onImportFile(file) {
@@ -242,9 +258,9 @@
         else throw new Error('不是简历 JSON 文件');
         RS.store.save();
         loadActive();
-        toast('导入成功');
+        toast(RS.i18n.t('导入成功'));
       } catch (err) {
-        alert('导入失败：' + err.message);
+        alert(RS.i18n.t('导入失败：') + err.message);
       }
     };
     fr.readAsText(file);
@@ -257,6 +273,18 @@
     var act = b.getAttribute('data-act');
 
     switch (act) {
+      case 'lang': {
+        var next = RS.i18n.lang() === 'en' ? 'zh' : 'en';
+        RS.i18n.set(next);
+        var langBtn = document.getElementById('lang-btn');
+        if (langBtn) langBtn.textContent = next === 'en' ? '中' : 'EN';
+        RS.editor.render();
+        RS.i18n.apply(document.querySelector('.topbar'));
+        RS.i18n.apply(document.querySelector('.pv-bar'));
+        RS.i18n.apply(document.querySelector('.panel'));
+        refresh();
+        break;
+      }
       case 'undo': undo(); break;
       case 'redo': redo(); break;
       case 'view-edit':
@@ -275,45 +303,44 @@
         var snaps = RS.history.snapshots(S.data.id);
         var snap = snaps[idx];
         if (!snap) return;
-        if (!window.confirm('恢复到 ' + new Date(snap.t).toLocaleString() +
-          ' 的快照？当前内容会被替换（Ctrl+Z 可撤销）。')) return;
+        if (!window.confirm(RS.i18n.t('恢复到 {time} 的快照？当前内容会被替换（Ctrl+Z 可撤销）。', { time: new Date(snap.t).toLocaleString() }))) return;
         RS.history.push(S.data);
         var restored = RS.history.clone(snap.data);
         RS.history.push(restored);
         applyHistory(restored);
-        toast('已恢复到所选快照');
+        toast(RS.i18n.t('已恢复到所选快照'));
         break;
       }
       case 'new':
         RS.store.createBlank();
         RS.store.save();
         loadActive();
-        toast('已新建空白简历');
+        toast(RS.i18n.t('已新建空白简历'));
         break;
       case 'dup':
         RS.store.duplicate(S.data.id);
         RS.store.save();
         loadActive();
-        toast('已复制');
+        toast(RS.i18n.t('已复制'));
         break;
       case 'sample':
         RS.store.add(RS.md.parse(RS.SAMPLE_MD));
         RS.store.save();
         loadActive();
-        toast('已载入示例简历');
+        toast(RS.i18n.t('已载入示例简历'));
         break;
       case 'del':
-        if (!window.confirm('删除「' + (S.data.title || '这份简历') + '」？此操作不可撤销。')) return;
+        if (!window.confirm(RS.i18n.t('删除「{title}」？此操作不可撤销。', { title: S.data.title || '' }))) return;
         RS.store.remove(S.data.id);
         if (!RS.store.list().length) RS.store.createBlank();
         RS.store.save();
         loadActive();
-        toast('已删除');
+        toast(RS.i18n.t('已删除'));
         break;
       case 'print':
         refresh();
         if (!guardOverflow()) break;
-        toast('在打印对话框里选「另存为 PDF」');
+        toast(RS.i18n.t('在打印对话框里选「另存为 PDF」'));
         setTimeout(function () { window.print(); }, 60);
         break;
       case 'html': refresh(); exportHTML(); break;
@@ -369,6 +396,13 @@
     window.addEventListener('load', refresh);
 
     if (window.innerWidth <= 900) document.body.classList.add('view-edit');
+
+    var langBtn2 = document.getElementById('lang-btn');
+    if (langBtn2) langBtn2.textContent = RS.i18n.lang() === 'en' ? '中' : 'EN';
+    document.documentElement.setAttribute('lang', RS.i18n.lang() === 'en' ? 'en' : 'zh-CN');
+    RS.i18n.apply(document.querySelector('.topbar'));
+    RS.i18n.apply(document.querySelector('.pv-bar'));
+        RS.i18n.apply(document.querySelector('.panel'));
 
     document.addEventListener('keydown', function (e) {
       if (!(e.ctrlKey || e.metaKey)) return;

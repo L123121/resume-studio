@@ -41,7 +41,7 @@
   var TYPES = [['entry', '经历条目'], ['project', '项目块'], ['tags', '技能标签'], ['text', '纯要点']];
   function typeOptions(cur) {
     return TYPES.map(function (t) {
-      return '<option value="' + t[0] + '"' + (cur === t[0] ? ' selected' : '') + '>' + t[1] + '</option>';
+      return '<option value="' + t[0] + '"' + (cur === t[0] ? ' selected' : '') + '>' + RS.i18n.t(t[1]) + '</option>';
     }).join('');
   }
   function typeLabel(v) {
@@ -82,9 +82,9 @@
   }
 
   function detailHTML(mod, mi) {
-    var h = '<section class="card"><h3>' + esc(mod.title || '模块') + ' · 条目' +
-      '<select class="type-sel" data-type="' + mi + '" title="切换模块类型">' + typeOptions(mod.type) + '</select>' +
-      '<button type="button" class="mini" data-act="add-item">+ 条目</button></h3>';
+    var h = '<section class="card"><h3>' + esc(mod.title || RS.i18n.t('模块')) + ' · ' + RS.i18n.t('条目') +
+      '<select class="type-sel" data-type="' + mi + '" title="' + RS.i18n.t('切换模块类型') + '">' + typeOptions(mod.type) + '</select>' +
+      '<button type="button" class="mini" data-act="add-item">' + RS.i18n.t('+ 条目') + '</button></h3>';
     var items = mod.items || [];
     if (!items.length) h += '<p class="empty">还没有条目，点右上角「+ 条目」添加。</p>';
 
@@ -203,10 +203,12 @@
   function renderForm() {
     document.getElementById('tab-form').innerHTML = formHTML();
     renderDetail();
+    RS.i18n.apply(document.getElementById('tab-form'));
   }
 
   function renderStyle() {
     document.getElementById('tab-style').innerHTML = styleHTML();
+    RS.i18n.apply(document.getElementById('tab-style'));
   }
 
   function render() { renderForm(); renderStyle(); }
@@ -269,7 +271,7 @@
       case 'mod-up': if (move(mods, mi, mi - 1)) S.selMod = mi - 1; break;
       case 'mod-down': if (move(mods, mi, mi + 1)) S.selMod = mi + 1; break;
       case 'mod-del':
-        if (!window.confirm('删除模块「' + (mods[mi].title || '') + '」？')) return;
+        if (!window.confirm(RS.i18n.t('删除模块「{title}」？', { title: mods[mi].title || '' }))) return;
         mods.splice(mi, 1);
         S.selMod = Math.max(0, Math.min(S.selMod, mods.length - 1));
         break;
@@ -358,7 +360,7 @@
     if (!mod) return;
     var next = el.value;
     if (next === mod.type) return;
-    if (!window.confirm('切换为「' + typeLabel(next) + '」会重组这个模块的条目结构（多条会合并为一条），继续？')) {
+    if (!window.confirm(RS.i18n.t('切换为「{type}」会重组这个模块的条目结构（多条会合并为一条），继续？', { type: typeLabel(next) }))) {
       el.value = mod.type;
       return;
     }
