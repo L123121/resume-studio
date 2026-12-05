@@ -281,7 +281,6 @@
     });
 
     window.addEventListener('resize', U.debounce(fit, 150));
-    window.addEventListener('beforeprint', refresh);
     window.addEventListener('load', refresh);
 
     loadActive();
