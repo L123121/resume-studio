@@ -13,10 +13,9 @@
     var photo = b.photo ? '<img class="rh-photo" src="' + esc(b.photo) + '" alt="">' : '';
     return make('div', 'rh',
       '<div class="rh-main">' +
-        '<div class="rh-name">' + esc(b.name) +
-          (b.target ? '<span class="rh-target">' + esc(b.target) + '</span>' : '') +
-        '</div>' +
+        '<div class="rh-name">' + esc(b.name) + '</div>' +
         (contacts ? '<div class="rh-contacts">' + contacts + '</div>' : '') +
+        (b.target ? '<div class="rh-target">' + esc(b.target) + '</div>' : '') +
       '</div>' + photo);
   }
 

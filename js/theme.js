@@ -15,12 +15,12 @@
     '.no-pg .pg{display:none}',
 
     /* 抬头 */
-    '.rh{display:flex;align-items:flex-start;justify-content:space-between;gap:10mm;border-bottom:2px solid var(--ink);padding-bottom:7px;margin-bottom:2px}',
-    '.rh-name{font-size:23px;font-weight:700;letter-spacing:1.5px;color:#111827;line-height:1.2}',
-    '.rh-target{font-size:12.5px;font-weight:600;color:var(--accent);letter-spacing:.3px;margin-left:10px}',
-    '.rh-contacts{margin-top:7px;font-size:12px;color:#3F4D63;line-height:1.55}',
-    '.rh-contacts .sep{color:#C6CEDC;margin:0 6px}',
-    '.rh-photo{width:22mm;height:30mm;object-fit:cover;border-radius:3px;flex:none}',
+    '.rh{display:flex;align-items:center;justify-content:space-between;gap:8mm;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:2px}',
+    '.rh-name{font-size:24px;font-weight:700;letter-spacing:1.2px;color:#111827;line-height:1.15}',
+    '.rh-target{margin-top:3px;font-size:12.2px;font-weight:600;color:var(--ink);letter-spacing:.2px;line-height:1.45}',
+    '.rh-contacts{margin-top:3px;font-size:11.8px;color:#3F4D63;line-height:1.5}',
+    '.rh-contacts .sep{color:#C6CEDC;margin:0 5px}',
+    '.rh-photo{width:18mm;height:24mm;object-fit:cover;border-radius:3px;flex:none}',
 
     /* 分区标题：小图标 + 粗体 + 细线 */
     '.section-head{display:flex;align-items:center;gap:7px;margin:12px 0 7px}',
