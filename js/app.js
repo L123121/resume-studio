@@ -33,13 +33,10 @@
     var el = document.getElementById('pv-scale');
     var avail = sc.clientWidth - 44;
     var s = Math.min(1, avail / 794); // 210mm ≈ 794px
-    if (s < 1) {
-      el.style.transform = 'scale(' + s + ')';
-      el.style.marginBottom = -(1 - s) * el.scrollHeight + 'px';
-    } else {
-      el.style.transform = '';
-      el.style.marginBottom = '';
-    }
+    // 用 zoom 而不是 transform：transform 不参与布局，纸张仍按 210mm 溢出容器会被裁掉右侧
+    el.style.zoom = s < 1 ? String(s) : '';
+    el.style.transform = '';
+    el.style.marginBottom = '';
   }
 
   var refreshSoon = U.debounce(refresh, 120);

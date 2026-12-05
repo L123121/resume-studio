@@ -107,5 +107,5 @@ button.mini:hover{border-color:#B9C4D6;color:#1F2937}
   .layout{display:block;height:auto}
   .preview{display:block}
   .pv-scroll{overflow:visible;padding:0}
-  #pv-scale{transform:none!important;margin:0!important;width:auto}
+  #pv-scale{transform:none!important;zoom:1!important;margin:0!important;width:auto}
 }
