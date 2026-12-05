@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>简历工坊 Resume Studio</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">简历工坊<span>Resume Studio · 本地运行 · 无水印</span></div>
+
+  <div class="tb">
+    <select id="resume-select" title="切换简历"></select>
+    <button type="button" data-act="new">新建</button>
+    <button type="button" data-act="dup">复制</button>
+    <button type="button" data-act="sample">载入示例</button>
+    <button type="button" data-act="del" class="danger">删除</button>
+  </div>
+
+  <div class="tb">
+    <button type="button" data-act="print" class="primary">导出 PDF</button>
+    <button type="button" data-act="html">导出 HTML</button>
+    <button type="button" data-act="md">导出 Markdown</button>
+    <button type="button" data-act="json">导出 JSON</button>
+    <button type="button" data-act="import">导入 JSON</button>
+    <button type="button" data-act="backup">备份全部</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="panel">
+    <nav class="tabs">
+      <button type="button" data-tab="form" class="on">表单</button>
+      <button type="button" data-tab="md">Markdown</button>
+      <button type="button" data-tab="style">样式</button>
+    </nav>
+
+    <div class="tab" id="tab-form"></div>
+
+    <div class="tab" id="tab-md" hidden>
+      <p class="tip">
+        <b>语法</b>
+        <code># 姓名 | 求职意向</code> 抬头 ·
+        <code>&gt; 电话 | 邮箱 | GitHub</code> 联系方式 ·
+        <code>## 标题 @icon {类型}</code> 模块（类型：entry / project / tags / text）<br>
+        <code>### A | B | C</code> 条目（公司 | 职位 | 时间）·
+        <code>#### 副标题</code> ·
+        <code>![logo](路径)</code> ·
+        <code>- 前缀：正文</code> 要点（前缀自动加粗）
+      </p>
+      <textarea id="md-editor" spellcheck="false"></textarea>
+    </div>
+
+    <div class="tab" id="tab-style" hidden></div>
+  </aside>
+
+  <section class="preview">
+    <div class="pv-bar">
+      <span id="pv-info"></span>
+      <span class="pv-tip">Ctrl / ⌘ + P 导出：边距「无」· 缩放 100% · 勾选「背景图形」</span>
+    </div>
+    <div class="pv-scroll" id="pv-scroll">
+      <div id="pv-scale"><div id="pages"></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- 离屏测量容器：分页算法在这里按真实宽度量高度 -->
+<div class="sheet flow-sheet" id="flow-sheet" aria-hidden="true"><div class="body flow" id="flow-body"></div></div>
+
+<input type="file" id="file-input" accept=".json,application/json" hidden>
+<input type="file" id="img-input" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/util.js"></script>
+<script src="js/md.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/store.js"></script>
+<script src="js/render.js"></script>
+<script src="js/paginate.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

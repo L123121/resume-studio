@@ -1,0 +1,111 @@
+/* 简历工坊 · 界面（外壳）样式。纸张与简历排版在 js/theme.js 里。 */
+:root{ --ui:#2458B8; --ui-ink:#1F2A44; --ui-line:#E3E8F0; --ui-bg:#F5F7FA; }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  background:var(--ui-bg);color:#1F2937;
+  font:13px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+button{font:inherit;cursor:pointer}
+
+/* ---------- 顶栏 ---------- */
+.topbar{flex:none;display:flex;align-items:center;gap:14px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--ui-line)}
+.brand{font-weight:700;color:var(--ui-ink);font-size:14px;white-space:nowrap}
+.brand span{font-weight:400;color:#8A94A6;font-size:11.5px;margin-left:8px}
+.tb{display:flex;gap:6px;flex-wrap:wrap}
+.tb:last-child{margin-left:auto}
+.tb button,.panel button{background:#fff;border:1px solid #D7DEE9;border-radius:6px;padding:5px 10px;color:#334155;font-size:12px}
+.tb button:hover,.panel button:hover{border-color:#B9C4D6;background:#F8FAFC}
+button.primary{background:var(--ui);border-color:var(--ui);color:#fff}
+button.primary:hover{background:#1D4899;border-color:#1D4899}
+button.danger{color:#B42318}
+select{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #D7DEE9;border-radius:6px;background:#fff;max-width:230px}
+
+/* ---------- 布局 ---------- */
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:430px 1fr}
+.panel{background:#fff;border-right:1px solid var(--ui-line);display:flex;flex-direction:column;min-height:0}
+.tabs{flex:none;display:flex;gap:2px;padding:8px 10px 0;border-bottom:1px solid var(--ui-line)}
+.tabs button{border:none;background:none;padding:7px 12px;font-size:12.5px;color:#5B6B84;border-bottom:2px solid transparent;border-radius:0}
+.tabs button.on{color:var(--ui);border-bottom-color:var(--ui);font-weight:600}
+.tab{flex:1;min-height:0;overflow:auto;padding:12px}
+
+/* ---------- 表单 ---------- */
+.card{border:1px solid var(--ui-line);border-radius:8px;padding:10px 12px;margin-bottom:12px;background:#fff}
+.card h3{margin:0 0 8px;font-size:13px;color:var(--ui-ink);display:flex;align-items:center;gap:8px}
+.card h3 .mini{margin-left:auto}
+.h-note{font-weight:400;color:#9AA6B8;font-size:11px}
+.f{display:block;margin-bottom:8px}
+.f > span{display:block;font-size:11.5px;color:#5B6B84;margin-bottom:3px}
+.f input[type=text],.f textarea,.f select{width:100%;font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid #D7DEE9;border-radius:6px;background:#fff;color:#1F2937}
+.f textarea{resize:vertical;line-height:1.6}
+.f input:focus,.f textarea:focus,.f select:focus{outline:none;border-color:var(--ui);box-shadow:0 0 0 2px rgba(36,88,184,.12)}
+.f.check{display:flex;align-items:center;gap:6px}
+.f.check > span{margin:0}
+.f input[type=range]{width:100%}
+.f-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.f-label{font-size:11.5px;color:#5B6B84;min-width:3.5em}
+.hint{font-size:11px;color:#9AA6B8}
+.thumb{width:34px;height:46px;object-fit:cover;border-radius:3px;border:1px solid var(--ui-line)}
+.thumb.sm{width:24px;height:24px;object-fit:contain}
+.rv{color:var(--ui)}
+
+/* ---------- 模块列表 ---------- */
+.mod-list{list-style:none;margin:0;padding:0}
+.mod{display:flex;align-items:center;gap:6px;padding:6px;border:1px solid var(--ui-line);border-radius:6px;margin-bottom:6px;background:#FBFCFE;cursor:pointer}
+.mod.on{border-color:var(--ui);background:#F2F6FD}
+.mod.dragging{opacity:.45}
+.mod.drop{box-shadow:0 -2px 0 var(--ui)}
+.grip{color:#B6C0D0;cursor:grab;font-size:12px;user-select:none}
+.mod-ico{width:18px;height:18px;display:inline-grid;place-items:center;background:var(--ui);border-radius:4px;flex:none}
+.mod-ico svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mod-title{flex:1;min-width:0;font:inherit;font-size:12.5px;border:1px solid transparent;background:transparent;padding:3px 5px;border-radius:4px;color:#1F2937}
+.mod-title:focus{outline:none;border-color:var(--ui);background:#fff}
+.vis{display:inline-flex;align-items:center}
+button.mini{padding:2px 6px;font-size:11px;border-radius:4px;background:#fff;border:1px solid #D7DEE9;color:#5B6B84}
+button.mini:hover{border-color:#B9C4D6;color:#1F2937}
+.add-mod{margin-top:4px}
+.add-mod summary{cursor:pointer;font-size:12px;color:var(--ui);padding:4px 0;list-style:none}
+.add-mod summary::-webkit-details-marker{display:none}
+.add-mod summary::before{content:"+ ";}
+.preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.preset-grid button{text-align:left;padding:6px 8px;font-size:12px;border:1px solid var(--ui-line);border-radius:6px;background:#fff;color:#334155}
+.preset-grid button:hover{border-color:var(--ui);color:var(--ui)}
+.item{border:1px dashed #D7DEE9;border-radius:6px;padding:8px;margin-bottom:8px;background:#FCFDFE}
+.item-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.idx{font-size:11px;color:#fff;background:#8FA3C4;border-radius:10px;padding:1px 7px}
+.empty{color:#9AA6B8;font-size:12px;margin:4px 0}
+
+/* ---------- 样式页 ---------- */
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.theme{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--ui-line);border-radius:6px;background:#fff;font-size:12.5px;color:#334155}
+.theme.on{border-color:var(--ui);background:#F2F6FD;color:var(--ui);font-weight:600}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}
+
+/* ---------- Markdown 页 ---------- */
+.tip{font-size:11.5px;color:#5B6B84;background:#F5F8FD;border:1px solid #E3EBF7;border-radius:6px;padding:8px 10px;margin:0 0 8px;line-height:1.75}
+.tip code{background:#fff;border:1px solid #E1E7F0;border-radius:3px;padding:0 4px;color:var(--ui);font-family:Consolas,"Cascadia Mono",monospace}
+#md-editor{width:100%;height:calc(100% - 96px);min-height:380px;font:12.5px/1.7 Consolas,"Cascadia Mono","Microsoft YaHei",monospace;padding:10px;border:1px solid #D7DEE9;border-radius:8px;resize:none;background:#FCFDFE;color:#1F2937}
+#md-editor:focus{outline:none;border-color:var(--ui);box-shadow:0 0 0 2px rgba(36,88,184,.12)}
+
+/* ---------- 预览 ---------- */
+.preview{display:flex;flex-direction:column;min-width:0;min-height:0}
+.pv-bar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 14px;font-size:11.5px;color:#5B6B84;background:#fff;border-bottom:1px solid var(--ui-line)}
+.pv-tip{color:#9AA6B8}
+.pv-scroll{flex:1;min-height:0;overflow:auto;padding:18px 20px 40px}
+#pv-scale{transform-origin:top center;width:210mm;margin:0 auto}
+/* 离屏测量容器：必须压过 theme.js 里 .sheet 的 position:relative（故用双类选择器） */
+.sheet.flow-sheet{position:absolute;left:-9999px;top:0;margin:0;box-shadow:none}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1F2A44;color:#fff;font-size:12px;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:.93}
+
+/* ---------- 打印：只留纸张 ---------- */
+@media print{
+  html,body{display:block;height:auto;overflow:visible;background:#fff}
+  .topbar,.panel,.pv-bar,.toast,.flow-sheet{display:none!important}
+  .layout{display:block;height:auto}
+  .preview{display:block}
+  .pv-scroll{overflow:visible;padding:0}
+  #pv-scale{transform:none!important;margin:0!important;width:auto}
+}

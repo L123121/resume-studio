@@ -1,0 +1,301 @@
+/* 编排：预览 / 分页 / 自动保存 / 标签页 / 导出 / 导入 */
+(function () {
+  var RS = window.RS, U = RS.util, S = RS.state;
+
+  var flow, pages, flowSheet, mdEditor, toastEl, toastTimer;
+
+  /* ---------- 预览 ---------- */
+  function repaginate() {
+    var n = RS.paginate(flow, pages);
+    document.getElementById('pv-info').textContent = n + ' 页 · A4 210 × 297 mm';
+    fit();
+  }
+
+  function refresh() {
+    RS.render.buildFlow(S.data, flow);
+    RS.render.applyStyle(S.data, pages, flowSheet);
+
+    // 图片（logo / 证件照）异步解码后会改变高度，解码完再算一次分页
+    var pending = 0;
+    function done() { if (--pending <= 0) repaginate(); }
+    Array.prototype.forEach.call(flow.querySelectorAll('img'), function (img) {
+      if (!img.complete) {
+        pending++;
+        img.addEventListener('load', done);
+        img.addEventListener('error', done);
+      }
+    });
+    repaginate();
+  }
+
+  function fit() {
+    var sc = document.getElementById('pv-scroll');
+    var el = document.getElementById('pv-scale');
+    var avail = sc.clientWidth - 44;
+    var s = Math.min(1, avail / 794); // 210mm ≈ 794px
+    if (s < 1) {
+      el.style.transform = 'scale(' + s + ')';
+      el.style.marginBottom = -(1 - s) * el.scrollHeight + 'px';
+    } else {
+      el.style.transform = '';
+      el.style.marginBottom = '';
+    }
+  }
+
+  var refreshSoon = U.debounce(refresh, 120);
+
+  /* ---------- 保存 ---------- */
+  function renderSelect() {
+    var sel = document.getElementById('resume-select');
+    var all = RS.store.list();
+    sel.innerHTML = all.map(function (r) {
+      return '<option value="' + U.esc(r.id) + '"' + (S.data && r.id === S.data.id ? ' selected' : '') + '>' +
+        U.esc(r.title || '未命名简历') + '</option>';
+    }).join('');
+  }
+
+  function saveNow() {
+    RS.store.touch(S.data);
+    RS.store.save();
+    renderSelect();
+  }
+  var saveSoon = U.debounce(saveNow, 300);
+
+  function changed() { refreshSoon(); saveSoon(); }
+
+  function structural() {
+    RS.editor.render();
+    if (S.tab === 'md') mdEditor.value = RS.md.stringify(S.data);
+    refresh();
+    saveNow();
+  }
+
+  /* ---------- Markdown 标签页 ---------- */
+  function mergeInto(old, parsed) {
+    var om = old.modules || [];
+    parsed.modules.forEach(function (m, i) {
+      var o = om[i];
+      if (o) {
+        m.id = o.id;
+        m.visible = o.visible;
+        if (!m.icon || m.icon === 'dot') m.icon = o.icon;
+      }
+    });
+    old.basics = parsed.basics;
+    old.modules = parsed.modules;
+  }
+
+  var onMdInput = U.debounce(function () {
+    mergeInto(S.data, RS.md.parse(mdEditor.value));
+    refresh();
+    saveSoon();
+  }, 220);
+
+  /* ---------- 标签页切换 ---------- */
+  function setTab(name) {
+    S.tab = name;
+    ['form', 'md', 'style'].forEach(function (t) {
+      document.getElementById('tab-' + t).hidden = t !== name;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === name);
+    });
+    if (name === 'md') mdEditor.value = RS.md.stringify(S.data);
+    if (name === 'form') RS.editor.renderForm();
+    if (name === 'style') RS.editor.renderStyle();
+  }
+
+  /* ---------- 载入当前简历 ---------- */
+  function loadActive() {
+    S.data = RS.store.active();
+    S.selMod = 0;
+    RS.editor.render();
+    if (S.tab === 'md') mdEditor.value = RS.md.stringify(S.data);
+    renderSelect();
+    refresh();
+  }
+
+  /* ---------- 提示 ---------- */
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- 图片选择 ---------- */
+  function pickImage(path) {
+    S.imgPath = path;
+    document.getElementById('img-input').click();
+  }
+
+  function onImgFile(file) {
+    var path = S.imgPath;
+    S.imgPath = null;
+    if (!file || !path) return;
+    var maxW = /photo$/.test(path) ? 420 : 240;
+    U.readImage(file, maxW).then(function (url) {
+      U.setPath(S.data, path, url);
+      RS.editor.render();
+      refresh();
+      saveNow();
+      toast('图片已插入');
+    }).catch(function () { alert('读取图片失败'); });
+  }
+
+  /* ---------- 导出 ---------- */
+  function fileBase() {
+    var n = S.data.basics && S.data.basics.name;
+    return n ? n + '-简历' : 'resume';
+  }
+
+  function exportHTML() {
+    var st = S.data.style || {};
+    var wrap = '--fs:' + (st.fontSize || 12.4) + 'px;--lh:' + (st.lineHeight || 1.62) + ';--pm:' + (st.margin || 12) + 'mm';
+    var css = RS.RESUME_CSS + '\nbody{margin:0;background:#EDF1F6;padding:18px 0}' +
+      '\n@media print{body{background:#fff;padding:0}}';
+    var html = '<!doctype html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n' +
+      '<title>' + U.esc(S.data.basics.name || '简历') + ' - 简历</title>\n' +
+      '<style>\n' + css + '\n</style>\n</head>\n' +
+      '<body data-theme="' + U.esc(st.theme || 'blue') + '">\n' +
+      '<div style="' + wrap + '">\n' + pages.innerHTML + '\n</div>\n</body>\n</html>';
+    U.download(fileBase() + '.html', html, 'text/html;charset=utf-8');
+    toast('已导出单文件 HTML（可直接双击打开或打印）');
+  }
+
+  function exportMD() {
+    U.download(fileBase() + '.md', RS.md.stringify(S.data), 'text/markdown;charset=utf-8');
+    toast('已导出 Markdown');
+  }
+
+  function exportJSON() {
+    U.download(fileBase() + '.json', JSON.stringify(S.data, null, 2), 'application/json');
+    toast('已导出 JSON');
+  }
+
+  function backupAll() {
+    U.download('resume-studio-backup.json', RS.store.exportAll(), 'application/json');
+    toast('已备份全部简历');
+  }
+
+  function onImportFile(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var obj = JSON.parse(fr.result);
+        if (obj && obj.resumes) RS.store.importAll(obj);
+        else if (obj && obj.basics) RS.store.add(obj);
+        else throw new Error('不是简历 JSON 文件');
+        RS.store.save();
+        loadActive();
+        toast('导入成功');
+      } catch (err) {
+        alert('导入失败：' + err.message);
+      }
+    };
+    fr.readAsText(file);
+  }
+
+  /* ---------- 顶栏 ---------- */
+  function onToolbar(e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+
+    switch (act) {
+      case 'new':
+        RS.store.createBlank();
+        RS.store.save();
+        loadActive();
+        toast('已新建空白简历');
+        break;
+      case 'dup':
+        RS.store.duplicate(S.data.id);
+        RS.store.save();
+        loadActive();
+        toast('已复制');
+        break;
+      case 'sample':
+        RS.store.add(RS.md.parse(RS.SAMPLE_MD));
+        RS.store.save();
+        loadActive();
+        toast('已载入示例简历');
+        break;
+      case 'del':
+        if (!window.confirm('删除「' + (S.data.title || '这份简历') + '」？此操作不可撤销。')) return;
+        RS.store.remove(S.data.id);
+        if (!RS.store.list().length) RS.store.createBlank();
+        RS.store.save();
+        loadActive();
+        toast('已删除');
+        break;
+      case 'print':
+        refresh();
+        toast('在打印对话框里选「另存为 PDF」');
+        setTimeout(function () { window.print(); }, 60);
+        break;
+      case 'html': refresh(); exportHTML(); break;
+      case 'md': exportMD(); break;
+      case 'json': exportJSON(); break;
+      case 'backup': backupAll(); break;
+      case 'import':
+        document.getElementById('file-input').click();
+        break;
+    }
+  }
+
+  /* ---------- 启动 ---------- */
+  function init() {
+    flow = document.getElementById('flow-body');
+    pages = document.getElementById('pages');
+    flowSheet = document.getElementById('flow-sheet');
+    mdEditor = document.getElementById('md-editor');
+    toastEl = document.getElementById('toast');
+
+    RS.store.load();
+    if (!RS.store.list().length) {
+      RS.store.add(RS.md.parse(RS.SAMPLE_MD));
+      RS.store.save();
+    }
+
+    RS.editor.bind();
+    document.querySelector('.topbar').addEventListener('click', onToolbar);
+    document.getElementById('resume-select').addEventListener('change', function () {
+      RS.store.setActive(this.value);
+      RS.store.save();
+      loadActive();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+      b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+    });
+    mdEditor.addEventListener('input', onMdInput);
+
+    document.getElementById('file-input').addEventListener('change', function () {
+      onImportFile(this.files[0]);
+      this.value = '';
+    });
+    document.getElementById('img-input').addEventListener('change', function () {
+      onImgFile(this.files[0]);
+      this.value = '';
+    });
+
+    window.addEventListener('resize', U.debounce(fit, 150));
+    window.addEventListener('beforeprint', refresh);
+    window.addEventListener('load', refresh);
+
+    loadActive();
+  }
+
+  RS.app = {
+    changed: changed,
+    structural: structural,
+    refresh: refresh,
+    pickImage: pickImage,
+    toast: toast,
+    saveNow: saveNow
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
