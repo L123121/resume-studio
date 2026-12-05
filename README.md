@@ -28,7 +28,7 @@ resume-studio/
 │  ├─ editor.js        左侧编辑面板
 │  └─ app.js           编排：预览 / 保存 / 导出 / 导入
 ├─ assets/icons/*.svg  同一批图标的独立文件，方便复用或替换
-└─ examples/           界面截图与一份导出 PDF 样例
+└─ examples/           本地样例（界面截图、导出 PDF），二进制文件未纳入仓库
 ```
 
 ## 怎么用
