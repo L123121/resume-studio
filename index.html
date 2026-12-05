@@ -13,6 +13,8 @@
 
   <div class="tb">
     <select id="resume-select" title="切换简历"></select>
+    <button type="button" data-act="undo" title="撤销（Ctrl+Z）">↶</button>
+    <button type="button" data-act="redo" title="重做（Ctrl+Shift+Z）">↷</button>
     <button type="button" data-act="new">新建</button>
     <button type="button" data-act="dup">复制</button>
     <button type="button" data-act="sample">载入示例</button>
@@ -48,7 +50,9 @@
         <code>### A | B | C</code> 条目（公司 | 职位 | 时间）·
         <code>#### 副标题</code> ·
         <code>![logo](路径)</code> ·
-        <code>- 前缀：正文</code> 要点（前缀自动加粗）
+        <code>- 前缀：正文</code> 要点（前缀自动加粗）·
+        <code>`代码`</code> 行内灰底<br>
+        改动即时生效，<code>Ctrl+Z</code> 撤销、<code>Ctrl+Shift+Z</code> 重做
       </p>
       <textarea id="md-editor" spellcheck="false"></textarea>
     </div>
@@ -81,6 +85,7 @@
 <script src="js/md.js"></script>
 <script src="js/sample.js"></script>
 <script src="js/store.js"></script>
+<script src="js/history.js"></script>
 <script src="js/render.js"></script>
 <script src="js/paginate.js"></script>
 <script src="js/editor.js"></script>

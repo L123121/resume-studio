@@ -6,6 +6,16 @@
   var state = null;
 
   var DEFAULT_STYLE = { theme: 'blue', fontSize: 12.4, lineHeight: 1.62, margin: 12, pageNumber: true };
+  var SCHEMA = 1;
+
+  /* 版本迁移：JSON 里没有 v 的旧文件按 v0 处理（字段形状与 v1 一致，只补版本号） */
+  function migrate(d) {
+    if (!d || typeof d !== 'object') return d;
+    var v = Number(d.v) || 0;
+    if (v > SCHEMA) throw new Error('这份数据来自更新版本（v' + v + '），当前只支持 v' + SCHEMA);
+    if (v < 1) d.v = 1;
+    return d;
+  }
 
   function uid() {
     return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -18,8 +28,9 @@
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      state = raw ? JSON.parse(raw) : blank();
+      state = raw ? migrate(JSON.parse(raw)) : blank();
     } catch (e) {
+      if (e && e.message && e.message.indexOf('更新版本') >= 0) console.warn('[resume-studio]', e.message);
       state = blank();
     }
     if (!state || typeof state !== 'object' || !state.resumes) state = blank();
@@ -38,7 +49,7 @@
   }
 
   function normalize(data) {
-    var d = data || {};
+    var d = migrate(data || {});
     d.id = d.id || uid();
     d.basics = d.basics || { name: '', target: '', contacts: [], photo: '' };
     if (!d.basics.contacts) d.basics.contacts = [];
@@ -165,6 +176,8 @@
     importAll: importAll,
     touch: touch,
     titleOf: titleOf,
+    migrate: migrate,
+    SCHEMA: SCHEMA,
     uid: uid
   };
 })();

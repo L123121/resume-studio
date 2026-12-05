@@ -49,6 +49,14 @@ select{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #D7DEE9;bord
 .thumb{width:34px;height:46px;object-fit:cover;border-radius:3px;border:1px solid var(--ui-line)}
 .thumb.sm{width:24px;height:24px;object-fit:contain}
 .rv{color:var(--ui)}
+.type-sel{margin-left:auto;font:inherit;font-size:11.5px;padding:2px 4px;border:1px solid #D7DEE9;border-radius:4px;background:#fff;color:#334155}
+.card h3 .type-sel + .mini{margin-left:6px}
+button[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- 快照 ---------- */
+.snap{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed #EEF1F6;font-size:11.5px}
+.snap:last-child{border-bottom:none}
+.snap-time{flex:1;color:#5B6B84;font-variant-numeric:tabular-nums}
 
 /* ---------- 模块列表 ---------- */
 .mod-list{list-style:none;margin:0;padding:0}

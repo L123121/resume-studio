@@ -74,14 +74,44 @@
   }
   var saveSoon = U.debounce(saveNow, 300);
 
-  function changed() { refreshSoon(); saveSoon(); }
+  function changed() {
+    RS.history.push(S.data);
+    syncHistoryButtons();
+    refreshSoon();
+    saveSoon();
+  }
 
   function structural() {
+    RS.history.push(S.data);
+    syncHistoryButtons();
     RS.editor.render();
     if (S.tab === 'md') mdEditor.value = RS.md.stringify(S.data);
     refresh();
     saveNow();
   }
+
+  function syncHistoryButtons() {
+    var u = document.querySelector('[data-act=undo]');
+    var r = document.querySelector('[data-act=redo]');
+    if (u) u.disabled = !RS.history.canUndo();
+    if (r) r.disabled = !RS.history.canRedo();
+  }
+
+  /* 撤销/重做/恢复快照都走这里：只替换数据，不再入栈 */
+  function applyHistory(d, emptyTip) {
+    if (!d) { toast(emptyTip || '没有可撤销的操作'); return; }
+    S.data = d;
+    RS.store.touch(S.data);
+    RS.store.save();
+    RS.editor.render();
+    if (S.tab === 'md') mdEditor.value = RS.md.stringify(S.data);
+    renderSelect();
+    syncHistoryButtons();
+    refresh();
+  }
+
+  function undo() { applyHistory(RS.history.undo(), '没有更多可撤销的操作'); }
+  function redo() { applyHistory(RS.history.redo(), '没有可重做的操作'); }
 
   /* ---------- Markdown 标签页 ---------- */
   /* Markdown 回写时按「标题」对齐旧模块。
@@ -129,9 +159,11 @@
   function loadActive() {
     S.data = RS.store.active();
     S.selMod = 0;
+    RS.history.reset(S.data);
     RS.editor.render();
     if (S.tab === 'md') mdEditor.value = RS.md.stringify(S.data);
     renderSelect();
+    syncHistoryButtons();
     refresh();
   }
 
@@ -225,6 +257,22 @@
     var act = b.getAttribute('data-act');
 
     switch (act) {
+      case 'undo': undo(); break;
+      case 'redo': redo(); break;
+      case 'snap-restore': {
+        var idx = Number(b.getAttribute('data-idx'));
+        var snaps = RS.history.snapshots(S.data.id);
+        var snap = snaps[idx];
+        if (!snap) return;
+        if (!window.confirm('恢复到 ' + new Date(snap.t).toLocaleString() +
+          ' 的快照？当前内容会被替换（Ctrl+Z 可撤销）。')) return;
+        RS.history.push(S.data);
+        var restored = RS.history.clone(snap.data);
+        RS.history.push(restored);
+        applyHistory(restored);
+        toast('已恢复到所选快照');
+        break;
+      }
       case 'new':
         RS.store.createBlank();
         RS.store.save();
@@ -305,6 +353,22 @@
     window.addEventListener('resize', U.debounce(fit, 150));
     window.addEventListener('load', refresh);
 
+    document.addEventListener('keydown', function (e) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      var k = (e.key || '').toLowerCase();
+      var inField = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+      if (k === 'z' && !e.shiftKey) {
+        // 输入框内交给浏览器原生撤销，避免抢掉用户正在打的字
+        if (inField) return;
+        e.preventDefault();
+        undo();
+      } else if ((k === 'z' && e.shiftKey) || k === 'y') {
+        if (inField) return;
+        e.preventDefault();
+        redo();
+      }
+    });
+
     loadActive();
   }
 
@@ -314,7 +378,9 @@
     refresh: refresh,
     pickImage: pickImage,
     toast: toast,
-    saveNow: saveNow
+    saveNow: saveNow,
+    undo: undo,
+    redo: redo
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -197,6 +197,47 @@
     return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
   }
 
+  /* 模块类型互转：把任意类型摊平成要点，再按目标类型的形状重组 */
+  function toPoints(mod) {
+    var out = [];
+    (mod.items || []).forEach(function (it) {
+      if (mod.type === 'tags') {
+        out.push({ lead: it.k || '', text: (it.v || []).join(' / ') });
+      } else {
+        (it.points || []).forEach(function (p) {
+          out.push({ lead: (p && p.lead) || '', text: (p && p.text) || '' });
+        });
+      }
+    });
+    return out;
+  }
+
+  function convertModuleType(mod, type) {
+    if (!mod || mod.type === type) return mod;
+    var pts = toPoints(mod);
+    var first = (mod.items || [])[0] || {};
+    var name = first.name || first.org || '';
+    var tag = first.tag || first.role || '';
+    var period = first.period || '';
+    var sub = first.sub || '';
+    var logo = first.logo || '';
+
+    if (type === 'text') {
+      mod.items = [{ points: pts }];
+    } else if (type === 'tags') {
+      mod.items = pts.length
+        ? pts.map(function (p) { return { k: p.lead || '标签', v: p.text ? [p.text] : [] }; })
+        : [{ k: '', v: [] }];
+      if (!mod.icon || mod.icon === 'dot') mod.icon = 'spark';
+    } else if (type === 'project') {
+      mod.items = [{ name: name, tag: tag, period: period, sub: sub, points: pts }];
+    } else {
+      mod.items = [{ logo: logo, org: name, role: tag, period: period, points: pts }];
+    }
+    mod.type = type;
+    return mod;
+  }
+
   RS.md = {
     parse: parse,
     stringify: stringify,
@@ -205,6 +246,7 @@
     splitPoint: splitPoint,
     joinPoint: joinPoint,
     newItem: newItem,
+    convertModuleType: convertModuleType,
     uid: uid
   };
 })();

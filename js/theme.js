@@ -54,6 +54,7 @@
     '.pts li{position:relative;padding-left:11px;margin:0.5px 0;text-align:justify}',
     '.pts li::before{content:"";position:absolute;left:1px;top:.64em;width:4px;height:4px;border-radius:1px;background:var(--accent);opacity:.45}',
     '.pts li b{font-weight:700;color:#111827}',
+    '.pts code,.proj-sub code{font-family:"JetBrains Mono",Consolas,"Cascadia Mono",monospace;font-size:calc(var(--fs) - 1px);color:#4B5563;background:var(--bar);border:1px solid var(--bar-line);border-radius:3px;padding:0 3px}',
 
     /* 技能行 */
     '.tag-list{margin:2px 0 0}',

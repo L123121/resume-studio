@@ -38,6 +38,17 @@
     return PRESETS[PRESETS.length - 1];
   }
 
+  var TYPES = [['entry', '经历条目'], ['project', '项目块'], ['tags', '技能标签'], ['text', '纯要点']];
+  function typeOptions(cur) {
+    return TYPES.map(function (t) {
+      return '<option value="' + t[0] + '"' + (cur === t[0] ? ' selected' : '') + '>' + t[1] + '</option>';
+    }).join('');
+  }
+  function typeLabel(v) {
+    for (var i = 0; i < TYPES.length; i++) if (TYPES[i][0] === v) return TYPES[i][1];
+    return v;
+  }
+
   function move(arr, from, to) {
     if (to < 0 || to >= arr.length || from === to) return false;
     var it = arr.splice(from, 1)[0];
@@ -66,6 +77,7 @@
 
   function detailHTML(mod, mi) {
     var h = '<section class="card"><h3>' + esc(mod.title || '模块') + ' · 条目' +
+      '<select class="type-sel" data-type="' + mi + '" title="切换模块类型">' + typeOptions(mod.type) + '</select>' +
       '<button type="button" class="mini" data-act="add-item">+ 条目</button></h3>';
     var items = mod.items || [];
     if (!items.length) h += '<p class="empty">还没有条目，点右上角「+ 条目」添加。</p>';
@@ -151,6 +163,18 @@
     h += range('上下页边距 (mm)', 'style.margin', st.margin || 12, 8, 18, 1);
     h += '<label class="f check"><input type="checkbox" data-bind="style.pageNumber"' +
       (st.pageNumber === false ? '' : ' checked') + '><span>显示页码</span></label>';
+    h += '</section>';
+
+    h += '<section class="card"><h3>最近快照<span class="h-note">每 15 秒最多留一份，共 5 份</span></h3>';
+    var snaps = (RS.history && RS.history.snapshots) ? RS.history.snapshots(S.data.id) : [];
+    if (!snaps.length) {
+      h += '<p class="empty">还没有快照，改点内容就会自动留。</p>';
+    } else {
+      snaps.forEach(function (s, i) {
+        h += '<div class="snap"><span class="snap-time">' + new Date(s.t).toLocaleString() + '</span>' +
+          '<button type="button" class="mini" data-act="snap-restore" data-idx="' + i + '">恢复</button></div>';
+      });
+    }
     h += '</section>';
     return h;
   }
@@ -319,11 +343,29 @@
     host.addEventListener('dragend', function () { clearDrag(host); });
   }
 
+  /* 模块类型互转（会重组条目结构，先确认） */
+  function onTypeChange(e) {
+    var el = e.target;
+    if (!el.getAttribute || !el.getAttribute('data-type')) return;
+    var mi = Number(el.getAttribute('data-type'));
+    var mod = S.data.modules[mi];
+    if (!mod) return;
+    var next = el.value;
+    if (next === mod.type) return;
+    if (!window.confirm('切换为「' + typeLabel(next) + '」会重组这个模块的条目结构（多条会合并为一条），继续？')) {
+      el.value = mod.type;
+      return;
+    }
+    RS.md.convertModuleType(mod, next);
+    RS.app.structural();
+  }
+
   function bind() {
     var form = document.getElementById('tab-form');
     var style = document.getElementById('tab-style');
     form.addEventListener('input', onInput);
     form.addEventListener('change', onInput);
+    form.addEventListener('change', onTypeChange);
     form.addEventListener('click', onClick);
     bindDrag(form);
     style.addEventListener('input', onInput);

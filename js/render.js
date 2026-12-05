@@ -3,6 +3,11 @@
   var RS = (window.RS = window.RS || {});
   var esc = RS.util.esc, make = RS.util.make;
 
+  /* 先转义再处理 `行内 code`，避免把用户输入当 HTML */
+  function rich(s) {
+    return esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  }
+
   function chip(icon) {
     return '<span class="chip">' + (RS.ICONS[icon] || RS.ICONS.dot) + '</span>';
   }
@@ -27,8 +32,8 @@
       else if (typeof p === 'string') { text = p; }
       else if (p) { lead = p.lead || ''; text = p.text || ''; }
       var li = make('li');
-      if (lead) li.innerHTML = '<b>' + esc(lead) + '</b>　' + esc(text);
-      else li.innerHTML = esc(text);
+      if (lead) li.innerHTML = '<b>' + rich(lead) + '</b>　' + rich(text);
+      else li.innerHTML = rich(text);
       ul.appendChild(li);
     });
     return ul;
@@ -54,10 +59,10 @@
   function projectBlock(it) {
     var wrap = make('div', 'proj');
     wrap.appendChild(make('div', 'proj-head',
-      '<span class="proj-name">' + esc(it.name) + '</span>' +
-      (it.tag ? '<span class="proj-tag">' + esc(it.tag) + '</span>' : '') +
+      '<span class="proj-name">' + rich(it.name) + '</span>' +
+      (it.tag ? '<span class="proj-tag">' + rich(it.tag) + '</span>' : '') +
       (it.period ? '<span class="period">' + esc(it.period) + '</span>' : '')));
-    if (it.sub) wrap.appendChild(make('div', 'proj-sub', esc(it.sub)));
+    if (it.sub) wrap.appendChild(make('div', 'proj-sub', rich(it.sub)));
     wrap.appendChild(pointsBlock(it.points));
     return wrap;
   }
