@@ -109,6 +109,31 @@ button.mini:hover{border-color:#B9C4D6;color:#1F2937}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1F2A44;color:#fff;font-size:12px;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.show{opacity:.93}
 
+/* ---------- 窄屏（手机 / 平板竖屏） ---------- */
+.mswitch{display:none;gap:4px}
+.mswitch button{padding:5px 14px;border-radius:6px;border:1px solid #D7DEE9;background:#fff;color:#334155;font-size:12px}
+.mswitch button.on{background:var(--ui);border-color:var(--ui);color:#fff;font-weight:600}
+
+@media (max-width: 900px){
+  .topbar{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .brand{width:100%}
+  .brand span{display:none}
+  .tb{flex:1 1 auto;min-width:0}
+  .tb:last-child{margin-left:0}
+  .tb select{max-width:100%;flex:1 1 120px}
+  .mswitch{display:flex;width:100%}
+  .tb button,.mswitch button{min-height:32px}
+  .layout{grid-template-columns:1fr;grid-template-rows:1fr}
+  .panel{border-right:none}
+  body.view-edit .preview{display:none}
+  body.view-preview .panel{display:none}
+  .pv-tip{display:none}
+  .tab{padding:10px}
+  .preset-grid{grid-template-columns:repeat(2,1fr)}
+  #md-editor{height:58vh;min-height:240px}
+  .pv-scroll{padding:10px 8px 24px}
+}
+
 /* ---------- 打印：只留纸张 ---------- */
 @media print{
   html,body{display:block;height:auto;overflow:visible;background:#fff}

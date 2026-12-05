@@ -62,6 +62,12 @@
       '<input type="text" data-bind="' + path + '" value="' + esc(val == null ? '' : val) + '"></label>';
   }
 
+  /* 长文本字段（如求职意向）用多行，避免在窄屏/输入框里被截断看不见 */
+  function areaField(label, path, val, rows) {
+    return '<label class="f"><span>' + esc(label) + '</span>' +
+      '<textarea rows="' + (rows || 2) + '" data-bind="' + path + '">' + esc(val == null ? '' : val) + '</textarea></label>';
+  }
+
   function pointsField(path, points) {
     return '<label class="f"><span>要点（每行一条；「前缀：正文」自动加粗前缀）</span>' +
       '<textarea rows="5" data-bind="' + path + '">' + esc(RS.md.pointsText(points)) + '</textarea></label>';
@@ -117,7 +123,7 @@
     var d = S.data, b = d.basics || {};
     var h = '<section class="card"><h3>基本信息</h3>';
     h += field('姓名', 'basics.name', b.name);
-    h += field('求职意向', 'basics.target', b.target);
+    h += areaField('求职意向', 'basics.target', b.target, 2);
     h += '<label class="f"><span>联系方式（每行一条）</span>' +
       '<textarea rows="3" data-bind="basics.contactsText">' + esc((b.contacts || []).join('\n')) + '</textarea></label>';
     h += '<div class="f-row"><span class="f-label">证件照</span>' +

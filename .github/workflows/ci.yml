@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Syntax + structure + smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 语法检查（所有脚本）
+        run: |
+          fail=0
+          for f in js/*.js test/*.js; do
+            node --check "$f" || fail=1
+          done
+          exit $fail
+
+      - name: 结构检查（引用完整性、图标资源、关键锚点）
+        run: node test/structure.js
+
+      - name: 逻辑冒烟（Markdown 往返、类型互转、迁移、撤销栈）
+        run: node test/smoke.js

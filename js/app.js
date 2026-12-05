@@ -259,6 +259,17 @@
     switch (act) {
       case 'undo': undo(); break;
       case 'redo': redo(); break;
+      case 'view-edit':
+      case 'view-preview': {
+        var isEdit = act === 'view-edit';
+        document.body.classList.toggle('view-edit', isEdit);
+        document.body.classList.toggle('view-preview', !isEdit);
+        Array.prototype.forEach.call(document.querySelectorAll('.mswitch button'), function (x) {
+          x.classList.toggle('on', x.getAttribute('data-act') === act);
+        });
+        if (!isEdit) setTimeout(fit, 40);   // 预览此时才有宽度，重新算缩放
+        break;
+      }
       case 'snap-restore': {
         var idx = Number(b.getAttribute('data-idx'));
         var snaps = RS.history.snapshots(S.data.id);
@@ -350,8 +361,14 @@
       this.value = '';
     });
 
-    window.addEventListener('resize', U.debounce(fit, 150));
+    window.addEventListener('resize', U.debounce(function () {
+      // 回到宽屏就撤掉窄屏的「编辑/预览」互斥，两个区域都显示
+      if (window.innerWidth > 900) document.body.classList.remove('view-edit', 'view-preview');
+      fit();
+    }, 150));
     window.addEventListener('load', refresh);
+
+    if (window.innerWidth <= 900) document.body.classList.add('view-edit');
 
     document.addEventListener('keydown', function (e) {
       if (!(e.ctrlKey || e.metaKey)) return;
